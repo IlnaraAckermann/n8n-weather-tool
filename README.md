@@ -1,5 +1,12 @@
 # Bot de Clima no Telegram com N8N
 
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)](https://www.docker.com/)
+[![N8N](https://img.shields.io/badge/N8N-Automation-E8305C?style=flat-square&logo=n8n)](https://n8n.io/)
+[![Telegram](https://img.shields.io/badge/Telegram-Bot-0088cc?style=flat-square&logo=telegram)](https://telegram.org/)
+[![OpenWeatherMap](https://img.shields.io/badge/OpenWeatherMap-Weather%20API-FF6B35?style=flat-square)](https://openweathermap.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Active-brightgreen.svg?style=flat-square)](https://github.com)
+
 Este projeto entrega um chatbot de clima para Telegram usando N8N, com processamento em fila e IA para responder de forma criativa. A solução inclui:
 
 - Recepção de mensagens via `Telegram Trigger`
