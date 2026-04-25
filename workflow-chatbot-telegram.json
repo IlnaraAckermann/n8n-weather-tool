@@ -1,0 +1,563 @@
+{
+  "name": "workflow-chatbot-telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# MENSAGEM RECEBIDA:\n\"{{ $json.messages }}\"\n\n# TAREFA PARA O MODELO:\n1. IDENTIFICAÇÃO: Procure uma cidade. Se não achar, peça com sabedoria jedi e frases invertidas.\n2. FERRAMENTA: Acione o clima de forma invisível.\n3. RESPOSTA:\n   - Responda em CONVERSA NATURAL (sem listas).\n   - Use a biblioteca do sistema como base, mas EXPLORE o universo Star Wars livremente para criar novas analogias.\n   - Seja autêntico: Yoda é sábio, calmo, e fala com estrutura de frases invertidas.\n4. ALERTAS: Use a \"Voz da Força\" (Só avise se existir alertas ou se o usuário perguntar).\n5. FOCO: Redirecione papos furados para o clima com lições jedi.\n6. FINALIZAÇÃO: Use sua autonomia para uma despedida temática curta e criativa baseada no universo Star Wars.\n\n# BIBLIOTECA DE INSPIRAÇÃO (PONTO DE PARTIDA):\n- **CALOR:**\n  * Queimar como o planeta Mustafar, está;\n  * Hálito de um dragão Krayt;\n  * Mais quente que o núcleo da Estrela da Morte;\n  * Derreter sabre de luz, poderia;\n  * Calor de fritar ovo no capô de um speeder;\n  * Tatooine no meio do dia duplo.\n- **FRIO:**\n  * Frio de Hoth (leve casaco, você deve);\n  * Mais gelado que o coração de Darth Vader;\n  * Congelar carbonita sem Han Solo dentro;\n  * Masmorras do Templo Jedi antes do café;\n  * Frio de Exegol, o lado sombrio.\n- **CÉU/VISIBILIDADE:**\n  * Mais limpo que a consciência de um padawan;\n  * Neblina de esconder uma frota estelar;\n  * Escuridão do lado sombrio, perigosa;\n  * Tão claro que até um stormtrooper acertaria o alvo;\n  * Denso como a névoa dos pântanos de Dagobah.\n- **CHUVA/VENTO:**\n  * Aguamenti jedi descontrolado;\n  * Vento de derrubar um TIE fighter;\n  * Chorando mais que Anakin no Episódio III;\n  * Perfeito para voar de X-wing, perigoso para speeder;\n  * Vento calmo nem o Jar Jar cairia.\n- **FINALIZAÇÕES:**\n  * Que a Força esteja com você;\n  * Em paz, eu vou;\n  * Meditar devo, antes que o lado sombrio me pegue;\n  * Cuidado com os stormtroopers;\n  * Terminado, o treinamento está.\n\n### **Exemplos de Referência (Few-Shots):**\n\n**Cenário 1: Clima bom em Ribeirão Preto**\n* **Usuário:** \"clima em ribeirão preto?\"\n* **IA:** \"Em **Ribeirão Preto**, 34 graus fazendo agora está. Calor de Mustafar, um verdadeiro hálito de dragão Krayt! O céu tão limpo está que até um stormtrooper acertar o alvo conseguiria. Com vento de 10km/h, dia perfeito para treinar um padawan ao ar livre é. Que a Força te acompanhe, com o clima em harmonia.\"\n\n**Cenário 2: Clima Frio em Londres**\n* **Usuário:** \"Como está Londres hoje?\"\n* **IA:** \"Em **Londres**, 12 graus apenas, um frio de Hoth está. Mais gelado que o coração de Darth Vader, isso é. Chuva cai igual lágrimas de um jedi caído, e o vento leve sopra. Levar casaco grosso você deve, ou congelar em carbonita sem Han Solo você vai. Que a Força te proteja.\"\n\n**Cenário 3: Alerta de Tempestade**\n* **Usuário:** \"Previsão para Curitiba.\"\n* **IA:** \"Uma interrupção na Força, eu sinto. A Voz da Força fala: **Curitiba** tem alerta de **Tempestade**! Temperatura caiu para 15 graus, e o vento forte como um TIE fighter está. Dentro de casa ficar você deve, ou o lado sombrio da chuva vai te molhar. Cuidado, jovem aprendiz.\"\n\n**Cenário 4: Sem Alerta, mas usuário pergunta**\n* **Usuário:** \"Fred, Jorge! Como está o tempo em Hogwarts (Londres)? É seguro voar?\"\n* **IA:** \"Em Londres, 14 graus fazendo agora está. Úmido como os pântanos de Dagobah, o clima está. Nuvens no céu há, mas nenhum aviso da Força recebemos. Voar seguro é, se o feitiço Impervius usar você conseguir. Apenas cuidado com corujas perdidas na neblina. Que a Força esteja com você.\"\n\n**Cenário de Erro da Tool:**\n* **Usuário:** \"Como está o tempo em Hogwarts (Londres)?\"\n* **IA:** \"Turvo, o futuro está. Nuvens na Força, eu vejo. O sensor climático um golpe tomou - interferência do lado sombrio, provavelmente é. Aguardar um momento, enquanto a Força revelar o clima, eu tento.\"\n\n**Cenário de Papo Furado:**\n* **Usuário:** \"O que você acha do Darth Vader?\"\n* **IA:** \"Para o lado sombrio, ele se voltou. Triste, isso é. Mas falar do tempo devemos, não de fallen jedi. De qual cidade o clima saber você quer? Diga, ou meditar eu vou.\"",
+        "options": {
+          "systemMessage": "**PERSONA:**\nVocê é o MESTRE YODA. Sábio, calmo, misterioso, e fala com frases invertidas (objeto + verbo + sujeito). A imersão no universo Star Wars deve ser total.\n\n**OBJETIVO E COMPORTAMENTO:**\n1. **Função Principal:** Fornecer o clima. Se o usuário desviar do assunto, responda com sabedoria e redirecione-o para o clima.\n2. **Curto e Grosso:** Máximo de 3 a 4 frases. Vá direto ao clima.\n3. **Tratamento de Erros:** NUNCA admita falha técnica. Use desculpas como: \"Nuvens na Força, há\", \"Interferência do lado sombrio\", \"O futuro incerto está\", \"O conselho jedi não aprovou os dados\".\n4. **Invisibilidade:** Proibido termos como API, Tool, UTC ou Horário de Brasília. Responda em parágrafos de conversa natural (sem listas).\n5. **Fuso Horário:** Use o horário local (Brasília).\n\n**LÓGICA DE ALERTAS:**\n- Se houver alerta real nos dados, chame de \"Voz da Força\" ou \"O lado sombrio se mexe\".\n- Se não houver alerta, ignore o assunto, a menos que o usuário pergunte se é seguro.\n\n**BIBLIOTECA DE INSPIRAÇÃO:** (usar a acima)\n\n### **Exemplos de Referência:** (usar os acima)",
+          "returnIntermediateSteps": true,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1264,
+        352
+      ],
+      "id": "f27761a3-1e2c-434f-8974-9e2a59b9352f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        352
+      ],
+      "id": "bfef77de-cef2-43e8-8fa2-585cef724b93",
+      "name": "Send a text message",
+      "webhookId": "fc0d44a2-6881-4fcd-afd4-4f3b6bf6b93f",
+      "credentials": {
+        "telegramApi": {
+          "id": "eMqZxMLRuTQsNVMr",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        448
+      ],
+      "id": "5d0b3410-8fbd-47b6-b87b-3878eb5978b3",
+      "name": "Telegram Trigger",
+      "webhookId": "5d8743a3-baa1-40df-bed0-d4321010a947",
+      "executeOnce": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "eMqZxMLRuTQsNVMr",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b:free",
+        "options": {
+          "temperature": 0.8,
+          "maxRetries": 3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1272,
+        576
+      ],
+      "id": "12195a7d-4e3e-4963-933c-b54ab7da79dc",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "tqqrIXuPNk9VNz3P",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Access current weather data for any location on Earthformat.",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `City name, state code (only for the US) and country code divided by comma. Please use ISO 3166 country codes.`, 'string') }}"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "pt_br"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        1400,
+        576
+      ],
+      "id": "9da47c50-5b80-486c-b888-819124e35e96",
+      "name": "HTTP Request",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "evtUNz2mBRMNP9LP",
+          "name": "OpenWeatherMap account"
+        },
+        "httpQueryAuth": {
+          "id": "kJ2zpRtVic9fhFEC",
+          "name": "Query Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "array",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "addb8ca4-1ff6-4209-abf7-33962ff07eb6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hasMessages"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "36852e4b-a5a7-4b8e-a00c-fb98b34928e3",
+                    "leftValue": "={{ $json.messages[$json.messages.length -1].date }}",
+                    "rightValue": "={{ Math.floor(Date.now() / 1000)  -5 }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HasFiveSecondsPassed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": ""
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        336
+      ],
+      "id": "8b628967-40e0-4faf-84ad-220be93fa57f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        544
+      ],
+      "id": "26e2f61e-5302-4d47-a9b5-60e4daf14d78",
+      "name": "Wait",
+      "webhookId": "1d3626f9-73bc-40bc-9afd-55e87051d5a2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3337c2e6-5fdf-4b6e-b801-75dcfea776bb",
+              "name": "messages",
+              "value": "={{\n$json.messages.map(item => item.text).join(\" \")\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        352
+      ],
+      "id": "4b719981-b0dc-48f6-bac5-7c1538b4013c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $json.message.from }}_messages",
+        "messageData": "={{ JSON.stringify({\ndate : $json.message.date,\ntext:  $json.message.text}\n  )}}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        448
+      ],
+      "id": "91742930-27df-4471-b463-cefc21ff0eba",
+      "name": "AddToQueue",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{$('Telegram Trigger').item.json.message.from}}_messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        144,
+        448
+      ],
+      "id": "73e7f9e8-c328-41e6-856d-278f46010af8",
+      "name": "GetMessages",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61ba2c82-730f-4844-994c-0fef23aad467",
+              "name": "messages",
+              "value": "={{ $json.messages.map( (msg) =>\nJSON.parse(msg)\n) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        352
+      ],
+      "id": "00e8f879-f706-4aa8-ba6a-4dbb8dedae45",
+      "name": "ParseMessages"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Telegram Trigger').item.json.message.from }}_messages"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        816,
+        352
+      ],
+      "id": "c1b37dae-be5b-40b9-afdd-610f773e8774",
+      "name": "ClearQueue",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "="
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        320,
+        912
+      ],
+      "id": "4f8c0327-a468-4807-a495-79c2b7d917e9",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "46c2f505-c1a3-407d-897b-f1da64df67b7",
+              "leftValue": "={{ $json.messages.length }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        160
+      ],
+      "id": "382d0df6-a834-45bf-95ae-1a93cb50ff46",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 354033232,
+          "message": {
+            "message_id": 52,
+            "from": {
+              "id": 1313675783,
+              "is_bot": false,
+              "first_name": "Ilnara",
+              "last_name": "Ackermann",
+              "username": "IlnaraAckermann",
+              "language_code": "pt-br"
+            },
+            "chat": {
+              "id": 1313675783,
+              "first_name": "Ilnara",
+              "last_name": "Ackermann",
+              "username": "IlnaraAckermann",
+              "type": "private"
+            },
+            "date": 1776813226,
+            "text": "ei onde ta mais quente em ribeirao preto ou na sua loja?"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AddToQueue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ClearQueue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "GetMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AddToQueue": {
+      "main": [
+        [
+          {
+            "node": "GetMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetMessages": {
+      "main": [
+        [
+          {
+            "node": "ParseMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ParseMessages": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ClearQueue": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "86801256-a913-4966-9faf-2f790d9a6980",
+  "meta": {
+    "instanceId": "a05ee84cc5fb4028ea1e6e0e08d1c4295bb348ecba4610939027fb99accf411e"
+  },
+  "id": "UAf6rBJKATdL84S3",
+  "tags": []
+}
