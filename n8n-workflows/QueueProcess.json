@@ -1,0 +1,393 @@
+{
+  "name": "QueueProcess",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "array",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "addb8ca4-1ff6-4209-abf7-33962ff07eb6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hasMessages"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "36852e4b-a5a7-4b8e-a00c-fb98b34928e3",
+                    "leftValue": "={{ $json.messages[$json.messages.length-1].date }}",
+                    "rightValue": "={{ Math.floor(Date.now() / 1000)  -5 }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HasFiveSecondsPassed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": ""
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        976
+      ],
+      "id": "8261a1d1-bedc-44a1-8729-6fa709e4c7bf",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        1120
+      ],
+      "id": "0624940f-f7c7-4276-8931-dba3be8aaa75",
+      "name": "Wait",
+      "webhookId": "1d3626f9-73bc-40bc-9afd-55e87051d5a2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3337c2e6-5fdf-4b6e-b801-75dcfea776bb",
+              "name": "messages",
+              "value": "={{\n$json.messages.map(item => item.text).join(\" \")\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        976
+      ],
+      "id": "46ede391-d86c-4e99-8dc8-1f340eec6883",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $json.payload.from }}_messages",
+        "messageData": "={{ JSON.stringify(\n$json.payload.content\n  )}}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        160,
+        976
+      ],
+      "id": "eb1b2cde-8597-4829-84ee-54e5c69a0dbe",
+      "name": "AddToQueue",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{$('Payload').item.json.payload.from }}_messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        368,
+        976
+      ],
+      "id": "9a5e9fa7-f513-49f7-b278-83e185001394",
+      "name": "GetMessages",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61ba2c82-730f-4844-994c-0fef23aad467",
+              "name": "messages",
+              "value": "={{ $json.messages.map( (msg) =>\nJSON.parse(msg)\n) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        976
+      ],
+      "id": "e5487a23-52fa-4104-9737-edfd05f9bcfe",
+      "name": "ParseMessages"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Payload').item.json.payload.from }}_messages"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        928
+      ],
+      "id": "be8754d5-e725-433e-b2c2-3934766c720f",
+      "name": "ClearQueue",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "1313675783_messages"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        512,
+        1424
+      ],
+      "id": "a582d7e3-f55a-4bb5-a53d-48e148f99373",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "HkQvQ0yzR94Izn5T",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "payload",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "Payload",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -80,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "46c2f505-c1a3-407d-897b-f1da64df67b7",
+              "leftValue": "={{ $json.messages.length }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        656
+      ],
+      "id": "c7ee6382-acb2-4d0e-b0a1-0f08a46816c2",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {
+    "Payload": [
+      {
+        "json": {
+          "payload": {
+            "from": 1313675783,
+            "content": {
+              "date": 1776801455,
+              "text": "qualo o clima em na cidade de ribeirão preto"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ClearQueue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "GetMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AddToQueue": {
+      "main": [
+        [
+          {
+            "node": "GetMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetMessages": {
+      "main": [
+        [
+          {
+            "node": "ParseMessages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ParseMessages": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ClearQueue": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload": {
+      "main": [
+        [
+          {
+            "node": "AddToQueue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2c86c263-60b6-46dc-9942-d5e18d90d68c",
+  "meta": {
+    "instanceId": "a05ee84cc5fb4028ea1e6e0e08d1c4295bb348ecba4610939027fb99accf411e"
+  },
+  "id": "D35amKcnQA2BbC79",
+  "tags": []
+}
